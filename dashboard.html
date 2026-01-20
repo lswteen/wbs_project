@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Project Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1px solid #333;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            font-size: 2.5em;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .header h1:hover {
+            color: #00d4ff;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1em;
+            font-weight: 400;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .header p:hover {
+            color: #00d4ff;
+        }
+
+        .header-actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+            padding: 28px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: #555;
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .progress-container {
+            margin: 24px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #2a2a2a;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff 0%, #0099ff 100%);
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-text {
+            margin-top: 12px;
+            color: #888;
+            font-size: 0.95em;
+        }
+
+        .progress-percent {
+            color: #00d4ff;
+            font-weight: 600;
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .milestone-list {
+            list-style: none;
+        }
+
+        .milestone-item {
+            padding: 16px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #1f1f1f;
+            border: 1px solid #333;
+        }
+
+        .milestone-item:hover {
+            background: #252525;
+            border-color: #444;
+        }
+
+        .milestone-item.completed {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: #00d4ff;
+        }
+
+        .milestone-item.in-progress {
+            background: rgba(255, 193, 7, 0.1);
+            border-color: #ffc107;
+        }
+
+        .milestone-item.pending {
+            background: #1f1f1f;
+            border-color: #333;
+        }
+
+        .milestone-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .milestone-text {
+            flex: 1;
+        }
+
+        .milestone-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 12px;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: #888;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #2a2a2a;
+            border-color: #666;
+            color: #fff;
+        }
+
+        .action-btn.delete:hover {
+            background: #ff4444;
+            border-color: #ff4444;
+            color: white;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+
+        .status-completed {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+        }
+
+        .status-progress {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-pending {
+            background: rgba(136, 136, 136, 0.2);
+            color: #888;
+        }
+
+        .feature-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .feature-item {
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 3px solid;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #1f1f1f;
+            position: relative;
+        }
+
+        .feature-item:hover {
+            background: #252525;
+        }
+
+        .feature-item:hover .feature-actions {
+            opacity: 1;
+        }
+
+        .feature-completed {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .feature-progress {
+            border-color: #ffc107;
+            background: rgba(255, 193, 7, 0.05);
+        }
+
+        .feature-planned {
+            border-color: #555;
+            background: #1f1f1f;
+        }
+
+        .feature-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .feature-item strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .feature-item .description {
+            font-size: 0.9em;
+            color: #888;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            background: #1f1f1f;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #00d4ff;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-number:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 8px;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tech-badge {
+            padding: 10px 18px;
+            background: #1f1f1f;
+            color: #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 500;
+            border: 1px solid #333;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .tech-badge:hover {
+            background: #252525;
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .tech-badge:hover .tech-delete {
+            display: block;
+        }
+
+        .tech-delete {
+            display: none;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4444;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .issue-item {
+            padding: 16px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: #1f1f1f;
+            border-left: 3px solid #ffc107;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .issue-item:hover {
+            background: #252525;
+        }
+
+        .issue-item:hover .issue-actions {
+            opacity: 1;
+        }
+
+        .issue-item.resolved {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.05);
+            opacity: 0.7;
+        }
+
+        .issue-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 24px 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 24px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: -24px;
+            width: 2px;
+            background: #333;
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #00d4ff;
+            border: 3px solid #1a1a1a;
+        }
+
+        .timeline-content {
+            background: #1f1f1f;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        .timeline-content strong {
+            color: #fff;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .timeline-content ul {
+            margin-top: 12px;
+            padding-left: 24px;
+            color: #888;
+        }
+
+        .timeline-content li {
+            margin: 6px 0;
+            position: relative;
+        }
+
+        .timeline-content li:hover {
+            color: #fff;
+        }
+
+        .timeline-content li .delete-item {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 0;
+            color: #ff4444;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .timeline-content li:hover .delete-item {
+            display: inline;
+        }
+
+        .add-button {
+            background: transparent;
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            margin-top: 16px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            width: 100%;
+        }
+
+        .add-button:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 32px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid #333;
+        }
+
+        .modal-content h2 {
+            color: #fff;
+            margin-bottom: 24px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #e0e0e0;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            font-size: 1em;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-primary {
+            background: #00d4ff;
+            color: #0a0a0a;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex: 1;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: #0099ff;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #888;
+            border: 1px solid #333;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #1f1f1f;
+            border-color: #555;
+            color: #fff;
+        }
+
+        .wbs-container {
+            margin-top: 20px;
+        }
+
+        .wbs-item {
+            margin: 8px 0;
+            padding-left: 0;
+        }
+
+        .wbs-level-1 {
+            padding: 16px;
+            background: #1f1f1f;
+            border-radius: 8px;
+            border-left: 3px solid #00d4ff;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .wbs-level-1:hover {
+            background: #252525;
+        }
+
+        .wbs-level-1:hover .wbs-actions {
+            opacity: 1;
+        }
+
+        .wbs-level-2 {
+            padding: 12px 16px;
+            background: rgba(31, 31, 31, 0.5);
+            border-radius: 6px;
+            border-left: 2px solid #ffc107;
+            margin: 8px 0 8px 24px;
+            position: relative;
+        }
+
+        .wbs-level-2:hover {
+            background: rgba(37, 37, 37, 0.8);
+        }
+
+        .wbs-level-2:hover .wbs-actions {
+            opacity: 1;
+        }
+
+        .wbs-level-3 {
+            padding: 10px 14px;
+            background: rgba(31, 31, 31, 0.3);
+            border-radius: 6px;
+            border-left: 2px solid #888;
+            margin: 6px 0 6px 48px;
+            font-size: 0.95em;
+            position: relative;
+        }
+
+        .wbs-level-3:hover {
+            background: rgba(37, 37, 37, 0.5);
+        }
+
+        .wbs-level-3:hover .wbs-actions {
+            opacity: 1;
+        }
+
+        .wbs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .wbs-title {
+            font-weight: 600;
+            color: #fff;
+            flex: 1;
+        }
+
+        .wbs-code {
+            font-size: 0.85em;
+            color: #00d4ff;
+            font-family: 'Courier New', monospace;
+            margin-right: 12px;
+        }
+
+        .wbs-description {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 6px;
+        }
+
+        .wbs-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .wbs-toggle {
+            cursor: pointer;
+            user-select: none;
+            display: inline-block;
+            margin-right: 8px;
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .wbs-children {
+            margin-top: 8px;
+        }
+
+        .wbs-children.collapsed {
+            display: none;
+        }
+
+        .wbs-add-child {
+            margin-top: 12px;
+            margin-left: 0;
+        }
+
+        .wbs-add-child button {
+            background: transparent;
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s ease;
+        }
+
+        .wbs-add-child button:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wbs-level-2 {
+                margin-left: 16px;
+            }
+
+            .wbs-level-3 {
+                margin-left: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 id="project-title" onclick="editProjectTitle()">AI Agent Project</h1>
+            <p id="project-subtitle" onclick="editProjectSubtitle()">오프라인 동작 AI 에이전트 개발 프로젝트 | 10개월 진행</p>
+            <div class="header-actions">
+                <button class="action-btn" onclick="openProjectSettingsModal()">프로젝트 설정</button>
+                <button class="action-btn" onclick="exportData()">데이터 내보내기</button>
+                <button class="action-btn" onclick="document.getElementById('import-file').click()">데이터 가져오기</button>
+                <input type="file" id="import-file" class="file-input-hidden" accept=".json" onchange="importData(event)">
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Overall Progress Card -->
+            <div class="card" style="grid-column: span 2;">
+                <div class="card-title">전체 진행률</div>
+                <div class="progress-container">
+                    <span class="progress-percent" id="overall-percent">35%</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="overall-progress" style="width: 35%;"></div>
+                    </div>
+                    <div class="progress-text">프로젝트 진행 상황</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number" id="days-elapsed">105</div>
+                        <div class="stat-label">경과 일수</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="days-remaining">195</div>
+                        <div class="stat-label">남은 일수</div>
+                    </div>
+                    <div class="stat-box" onclick="editCurrentPhase()">
+                        <div class="stat-number" id="current-phase">Phase 2</div>
+                        <div class="stat-label">현재 단계</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 28px;">
+                    <h4 style="margin-bottom: 16px; color: #fff; font-size: 1.1em;">프로젝트 마일스톤</h4>
+                    <ul class="milestone-list" id="milestone-list">
+                        <li class="milestone-item completed">
+                            <div class="milestone-content">
+                                <span class="milestone-text">Phase 1: 기획 및 요구사항 정의</span>
+                                <div style="display: flex; align-items: center;">
+                                    <span class="status-badge status-completed">완료</span>
+                                    <div class="milestone-actions">
+                                        <button class="action-btn" onclick="editMilestone(this)">수정</button>
+                                        <button class="action-btn delete" onclick="deleteMilestone(this)">삭제</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="milestone-item in-progress">
+                            <div class="milestone-content">
+                                <span class="milestone-text">Phase 2: 아키텍처 설계</span>
+                                <div style="display: flex; align-items: center;">
+                                    <span class="status-badge status-progress">진행중</span>
+                                    <div class="milestone-actions">
+                                        <button class="action-btn" onclick="editMilestone(this)">수정</button>
+                                        <button class="action-btn delete" onclick="deleteMilestone(this)">삭제</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="milestone-item pending">
+                            <div class="milestone-content">
+                                <span class="milestone-text">Phase 3: 코어 엔진 개발</span>
+                                <div style="display: flex; align-items: center;">
+                                    <span class="status-badge status-pending">예정</span>
+                                    <div class="milestone-actions">
+                                        <button class="action-btn" onclick="editMilestone(this)">수정</button>
+                                        <button class="action-btn delete" onclick="deleteMilestone(this)">삭제</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="milestone-item pending">
+                            <div class="milestone-content">
+                                <span class="milestone-text">Phase 4: 통합 및 API 개발</span>
+                                <div style="display: flex; align-items: center;">
+                                    <span class="status-badge status-pending">예정</span>
+                                    <div class="milestone-actions">
+                                        <button class="action-btn" onclick="editMilestone(this)">수정</button>
+                                        <button class="action-btn delete" onclick="deleteMilestone(this)">삭제</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="milestone-item pending">
+                            <div class="milestone-content">
+                                <span class="milestone-text">Phase 5: 테스트 및 검증</span>
+                                <div style="display: flex; align-items: center;">
+                                    <span class="status-badge status-pending">예정</span>
+                                    <div class="milestone-actions">
+                                        <button class="action-btn" onclick="editMilestone(this)">수정</button>
+                                        <button class="action-btn delete" onclick="deleteMilestone(this)">삭제</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="milestone-item pending">
+                            <div class="milestone-content">
+                                <span class="milestone-text">Phase 6: 최적화 및 배포</span>
+                                <div style="display: flex; align-items: center;">
+                                    <span class="status-badge status-pending">예정</span>
+                                    <div class="milestone-actions">
+                                        <button class="action-btn" onclick="editMilestone(this)">수정</button>
+                                        <button class="action-btn delete" onclick="deleteMilestone(this)">삭제</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                    <button class="add-button" onclick="openMilestoneModal()">+ 마일스톤 추가</button>
+                </div>
+            </div>
+
+            <!-- Feature Development Card -->
+            <div class="card">
+                <div class="card-title">기능 개발 현황</div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number" style="color: #00d4ff;" id="features-completed">5</div>
+                        <div class="stat-label">완료</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" style="color: #ffc107;" id="features-progress">3</div>
+                        <div class="stat-label">진행중</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" style="color: #888;" id="features-planned">8</div>
+                        <div class="stat-label">예정</div>
+                    </div>
+                </div>
+
+                <div class="feature-grid" id="feature-list" style="margin-top: 24px;">
+                    <div class="feature-item feature-completed">
+                        <div class="feature-actions">
+                            <button class="action-btn" onclick="editFeature(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteFeature(this)">삭제</button>
+                        </div>
+                        <strong>자연어 처리 모듈</strong>
+                        <div class="description">오프라인 NLP 엔진 구현</div>
+                    </div>
+                    <div class="feature-item feature-completed">
+                        <div class="feature-actions">
+                            <button class="action-btn" onclick="editFeature(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteFeature(this)">삭제</button>
+                        </div>
+                        <strong>로컬 데이터 저장소</strong>
+                        <div class="description">SQLite 기반 데이터 관리</div>
+                    </div>
+                    <div class="feature-item feature-progress">
+                        <div class="feature-actions">
+                            <button class="action-btn" onclick="editFeature(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteFeature(this)">삭제</button>
+                        </div>
+                        <strong>의도 분석 엔진</strong>
+                        <div class="description">사용자 의도 파악 알고리즘</div>
+                    </div>
+                    <div class="feature-item feature-progress">
+                        <div class="feature-actions">
+                            <button class="action-btn" onclick="editFeature(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteFeature(this)">삭제</button>
+                        </div>
+                        <strong>대화 관리 시스템</strong>
+                        <div class="description">컨텍스트 유지 및 관리</div>
+                    </div>
+                    <div class="feature-item feature-planned">
+                        <div class="feature-actions">
+                            <button class="action-btn" onclick="editFeature(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteFeature(this)">삭제</button>
+                        </div>
+                        <strong>작업 스케줄러</strong>
+                        <div class="description">자동 작업 실행 기능</div>
+                    </div>
+                </div>
+
+                <button class="add-button" onclick="openFeatureModal()">+ 기능 추가</button>
+            </div>
+        </div>
+
+        <!-- Second Row -->
+        <div class="dashboard-grid">
+            <!-- Weekly Progress -->
+            <div class="card">
+                <div class="card-title">주간 진행 상황</div>
+
+                <div class="timeline" id="weekly-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <strong>이번 주 (완료)</strong>
+                            <ul id="current-week-list">
+                                <li>아키텍처 문서 작성 완료 <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span></li>
+                                <li>NLP 모듈 테스트 통과 <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span></li>
+                                <li>데이터베이스 스키마 설계 <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot" style="background: #ffc107;"></div>
+                        <div class="timeline-content">
+                            <strong>다음 주 (계획)</strong>
+                            <ul id="next-week-list">
+                                <li>의도 분석 엔진 개발 시작 <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span></li>
+                                <li>API 인터페이스 설계 <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span></li>
+                                <li>단위 테스트 작성 <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="add-button" onclick="openWeeklyModal()">+ 주간 항목 추가</button>
+            </div>
+
+            <!-- Tech Stack -->
+            <div class="card">
+                <div class="card-title">기술 스택</div>
+
+                <div class="tech-stack" id="tech-stack">
+                    <span class="tech-badge">Python <span class="tech-delete" onclick="deleteTech(this)">✕</span></span>
+                    <span class="tech-badge">TensorFlow <span class="tech-delete" onclick="deleteTech(this)">✕</span></span>
+                    <span class="tech-badge">SQLite <span class="tech-delete" onclick="deleteTech(this)">✕</span></span>
+                    <span class="tech-badge">FastAPI <span class="tech-delete" onclick="deleteTech(this)">✕</span></span>
+                    <span class="tech-badge">Docker <span class="tech-delete" onclick="deleteTech(this)">✕</span></span>
+                    <span class="tech-badge">spaCy <span class="tech-delete" onclick="deleteTech(this)">✕</span></span>
+                    <span class="tech-badge">pytest <span class="tech-delete" onclick="deleteTech(this)">✕</span></span>
+                </div>
+
+                <button class="add-button" onclick="openTechModal()">+ 기술 추가</button>
+            </div>
+
+            <!-- Issue Tracking -->
+            <div class="card">
+                <div class="card-title">이슈 트래킹</div>
+
+                <div id="issue-list">
+                    <div class="issue-item">
+                        <div class="issue-actions">
+                            <button class="action-btn" onclick="editIssue(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteIssue(this)">삭제</button>
+                        </div>
+                        <strong>성능 최적화 필요</strong>
+                        <div style="font-size: 0.9em; margin-top: 6px; color: #888;">NLP 모델 추론 속도 개선</div>
+                    </div>
+                    <div class="issue-item">
+                        <div class="issue-actions">
+                            <button class="action-btn" onclick="editIssue(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteIssue(this)">삭제</button>
+                        </div>
+                        <strong>메모리 사용량 증가</strong>
+                        <div style="font-size: 0.9em; margin-top: 6px; color: #888;">대화 히스토리 관리 로직 검토</div>
+                    </div>
+                    <div class="issue-item resolved">
+                        <div class="issue-actions">
+                            <button class="action-btn" onclick="editIssue(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteIssue(this)">삭제</button>
+                        </div>
+                        <strong>데이터베이스 연결 오류</strong>
+                        <div style="font-size: 0.9em; margin-top: 6px; color: #888;">해결됨 - 연결 풀 설정 수정</div>
+                    </div>
+                </div>
+
+                <button class="add-button" onclick="openIssueModal()">+ 이슈 추가</button>
+            </div>
+        </div>
+
+        <!-- WBS Section -->
+        <div class="dashboard-grid">
+            <div class="card" style="grid-column: span 3;">
+                <div class="card-title">WBS (Work Breakdown Structure)</div>
+
+                <div class="wbs-container" id="wbs-container">
+                    <!-- Level 1 -->
+                    <div class="wbs-item wbs-level-1">
+                        <div class="wbs-actions">
+                            <button class="action-btn" onclick="editWBS(this, 1)">수정</button>
+                            <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                        </div>
+                        <div class="wbs-header">
+                            <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                            <span class="wbs-code">1.0</span>
+                            <span class="wbs-title">프로젝트 기획</span>
+                        </div>
+                        <div class="wbs-description">요구사항 분석 및 프로젝트 범위 정의</div>
+
+                        <div class="wbs-children">
+                            <!-- Level 2 -->
+                            <div class="wbs-item wbs-level-2">
+                                <div class="wbs-actions">
+                                    <button class="action-btn" onclick="editWBS(this, 2)">수정</button>
+                                    <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                                </div>
+                                <div class="wbs-header">
+                                    <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                                    <span class="wbs-code">1.1</span>
+                                    <span class="wbs-title">요구사항 정의</span>
+                                </div>
+                                <div class="wbs-description">기능 및 비기능 요구사항 도출</div>
+
+                                <div class="wbs-children">
+                                    <!-- Level 3 -->
+                                    <div class="wbs-item wbs-level-3">
+                                        <div class="wbs-actions">
+                                            <button class="action-btn" onclick="editWBS(this, 3)">수정</button>
+                                            <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                                        </div>
+                                        <div class="wbs-header">
+                                            <span class="wbs-code">1.1.1</span>
+                                            <span class="wbs-title">이해관계자 인터뷰</span>
+                                        </div>
+                                    </div>
+                                    <div class="wbs-item wbs-level-3">
+                                        <div class="wbs-actions">
+                                            <button class="action-btn" onclick="editWBS(this, 3)">수정</button>
+                                            <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                                        </div>
+                                        <div class="wbs-header">
+                                            <span class="wbs-code">1.1.2</span>
+                                            <span class="wbs-title">요구사항 문서화</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 3)">+ Level 3 하위 항목 추가</button></div>
+                            </div>
+
+                            <div class="wbs-item wbs-level-2">
+                                <div class="wbs-actions">
+                                    <button class="action-btn" onclick="editWBS(this, 2)">수정</button>
+                                    <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                                </div>
+                                <div class="wbs-header">
+                                    <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                                    <span class="wbs-code">1.2</span>
+                                    <span class="wbs-title">프로젝트 범위 정의</span>
+                                </div>
+                                <div class="wbs-description">목표 및 제약사항 설정</div>
+                                <div class="wbs-children"></div>
+                                <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 3)">+ Level 3 하위 항목 추가</button></div>
+                            </div>
+                        </div>
+                        <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 2)">+ Level 2 하위 항목 추가</button></div>
+                    </div>
+
+                    <!-- Level 1 -->
+                    <div class="wbs-item wbs-level-1">
+                        <div class="wbs-actions">
+                            <button class="action-btn" onclick="editWBS(this, 1)">수정</button>
+                            <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                        </div>
+                        <div class="wbs-header">
+                            <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                            <span class="wbs-code">2.0</span>
+                            <span class="wbs-title">시스템 설계</span>
+                        </div>
+                        <div class="wbs-description">아키텍처 및 상세 설계</div>
+
+                        <div class="wbs-children">
+                            <div class="wbs-item wbs-level-2">
+                                <div class="wbs-actions">
+                                    <button class="action-btn" onclick="editWBS(this, 2)">수정</button>
+                                    <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                                </div>
+                                <div class="wbs-header">
+                                    <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                                    <span class="wbs-code">2.1</span>
+                                    <span class="wbs-title">아키텍처 설계</span>
+                                </div>
+                                <div class="wbs-description">전체 시스템 구조 설계</div>
+                                <div class="wbs-children"></div>
+                                <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 3)">+ Level 3 하위 항목 추가</button></div>
+                            </div>
+
+                            <div class="wbs-item wbs-level-2">
+                                <div class="wbs-actions">
+                                    <button class="action-btn" onclick="editWBS(this, 2)">수정</button>
+                                    <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                                </div>
+                                <div class="wbs-header">
+                                    <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                                    <span class="wbs-code">2.2</span>
+                                    <span class="wbs-title">데이터베이스 설계</span>
+                                </div>
+                                <div class="wbs-description">스키마 및 ERD 작성</div>
+                                <div class="wbs-children"></div>
+                                <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 3)">+ Level 3 하위 항목 추가</button></div>
+                            </div>
+                        </div>
+                        <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 2)">+ Level 2 하위 항목 추가</button></div>
+                    </div>
+
+                    <!-- Level 1 -->
+                    <div class="wbs-item wbs-level-1">
+                        <div class="wbs-actions">
+                            <button class="action-btn" onclick="editWBS(this, 1)">수정</button>
+                            <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                        </div>
+                        <div class="wbs-header">
+                            <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                            <span class="wbs-code">3.0</span>
+                            <span class="wbs-title">개발</span>
+                        </div>
+                        <div class="wbs-description">코어 기능 및 모듈 구현</div>
+
+                        <div class="wbs-children">
+                            <div class="wbs-item wbs-level-2">
+                                <div class="wbs-actions">
+                                    <button class="action-btn" onclick="editWBS(this, 2)">수정</button>
+                                    <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                                </div>
+                                <div class="wbs-header">
+                                    <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                                    <span class="wbs-code">3.1</span>
+                                    <span class="wbs-title">NLP 엔진 개발</span>
+                                </div>
+                                <div class="wbs-description">자연어 처리 모듈 구현</div>
+                                <div class="wbs-children"></div>
+                                <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 3)">+ Level 3 하위 항목 추가</button></div>
+                            </div>
+
+                            <div class="wbs-item wbs-level-2">
+                                <div class="wbs-actions">
+                                    <button class="action-btn" onclick="editWBS(this, 2)">수정</button>
+                                    <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                                </div>
+                                <div class="wbs-header">
+                                    <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                                    <span class="wbs-code">3.2</span>
+                                    <span class="wbs-title">대화 관리 시스템</span>
+                                </div>
+                                <div class="wbs-description">컨텍스트 관리 로직 구현</div>
+                                <div class="wbs-children"></div>
+                                <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 3)">+ Level 3 하위 항목 추가</button></div>
+                            </div>
+                        </div>
+                        <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 2)">+ Level 2 하위 항목 추가</button></div>
+                    </div>
+
+                    <!-- Level 1 -->
+                    <div class="wbs-item wbs-level-1">
+                        <div class="wbs-actions">
+                            <button class="action-btn" onclick="editWBS(this, 1)">수정</button>
+                            <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                        </div>
+                        <div class="wbs-header">
+                            <span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>
+                            <span class="wbs-code">4.0</span>
+                            <span class="wbs-title">테스트 및 배포</span>
+                        </div>
+                        <div class="wbs-description">품질 검증 및 시스템 배포</div>
+                        <div class="wbs-children"></div>
+                        <div class="wbs-add-child"><button onclick="openWBSModalForChild(this, 2)">+ Level 2 하위 항목 추가</button></div>
+                    </div>
+                </div>
+
+                <button class="add-button" onclick="openWBSModal(1)">+ Level 1 항목 추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Milestone Add/Edit Modal -->
+    <div class="modal" id="milestone-modal">
+        <div class="modal-content">
+            <h2 id="milestone-modal-title">마일스톤 추가</h2>
+            <div class="form-group">
+                <label>마일스톤 이름</label>
+                <input type="text" id="milestone-name" placeholder="예: Phase 7: 유지보수">
+            </div>
+            <div class="form-group">
+                <label>상태</label>
+                <select id="milestone-status">
+                    <option value="pending">예정</option>
+                    <option value="in-progress">진행중</option>
+                    <option value="completed">완료</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="closeModal('milestone-modal')">취소</button>
+                <button class="btn-primary" id="milestone-submit-btn" onclick="addMilestone()">추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Add/Edit Modal -->
+    <div class="modal" id="feature-modal">
+        <div class="modal-content">
+            <h2 id="feature-modal-title">새 기능 추가</h2>
+            <div class="form-group">
+                <label>기능 이름</label>
+                <input type="text" id="feature-name" placeholder="예: 음성 인식 모듈">
+            </div>
+            <div class="form-group">
+                <label>설명</label>
+                <textarea id="feature-description" rows="3" placeholder="기능에 대한 간단한 설명"></textarea>
+            </div>
+            <div class="form-group">
+                <label>상태</label>
+                <select id="feature-status">
+                    <option value="planned">예정</option>
+                    <option value="progress">진행중</option>
+                    <option value="completed">완료</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="closeModal('feature-modal')">취소</button>
+                <button class="btn-primary" id="feature-submit-btn" onclick="addFeature()">추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Item Modal -->
+    <div class="modal" id="weekly-modal">
+        <div class="modal-content">
+            <h2>주간 항목 추가</h2>
+            <div class="form-group">
+                <label>항목 내용</label>
+                <input type="text" id="weekly-item" placeholder="예: API 문서 작성">
+            </div>
+            <div class="form-group">
+                <label>주</label>
+                <select id="weekly-type">
+                    <option value="current">이번 주</option>
+                    <option value="next">다음 주</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="closeModal('weekly-modal')">취소</button>
+                <button class="btn-primary" onclick="addWeeklyItem()">추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tech Stack Modal -->
+    <div class="modal" id="tech-modal">
+        <div class="modal-content">
+            <h2>기술 스택 추가</h2>
+            <div class="form-group">
+                <label>기술 이름</label>
+                <input type="text" id="tech-name" placeholder="예: Redis">
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="closeModal('tech-modal')">취소</button>
+                <button class="btn-primary" onclick="addTech()">추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue Add/Edit Modal -->
+    <div class="modal" id="issue-modal">
+        <div class="modal-content">
+            <h2 id="issue-modal-title">이슈 추가</h2>
+            <div class="form-group">
+                <label>이슈 제목</label>
+                <input type="text" id="issue-title" placeholder="예: API 응답 지연">
+            </div>
+            <div class="form-group">
+                <label>이슈 설명</label>
+                <textarea id="issue-description" rows="3" placeholder="이슈에 대한 상세 설명"></textarea>
+            </div>
+            <div class="form-group">
+                <label>상태</label>
+                <select id="issue-status">
+                    <option value="open">진행중</option>
+                    <option value="resolved">해결됨</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="closeModal('issue-modal')">취소</button>
+                <button class="btn-primary" id="issue-submit-btn" onclick="addIssue()">추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Settings Modal -->
+    <div class="modal" id="project-settings-modal">
+        <div class="modal-content">
+            <h2>프로젝트 설정</h2>
+            <div class="form-group">
+                <label>프로젝트 제목</label>
+                <input type="text" id="settings-title" placeholder="예: AI Agent Project">
+            </div>
+            <div class="form-group">
+                <label>프로젝트 설명</label>
+                <input type="text" id="settings-subtitle" placeholder="예: 오프라인 동작 AI 에이전트 개발">
+            </div>
+            <div class="form-group">
+                <label>시작일</label>
+                <input type="date" id="settings-start-date">
+            </div>
+            <div class="form-group">
+                <label>종료일</label>
+                <input type="date" id="settings-end-date">
+            </div>
+            <div class="form-group">
+                <label>현재 단계</label>
+                <input type="text" id="settings-current-phase" placeholder="예: Phase 2">
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="closeModal('project-settings-modal')">취소</button>
+                <button class="btn-primary" onclick="saveProjectSettings()">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WBS Modal -->
+    <div class="modal" id="wbs-modal">
+        <div class="modal-content">
+            <h2 id="wbs-modal-title">WBS 항목 추가</h2>
+            <div class="form-group">
+                <label>WBS 코드</label>
+                <input type="text" id="wbs-code" placeholder="예: 1.0">
+            </div>
+            <div class="form-group">
+                <label>제목</label>
+                <input type="text" id="wbs-title" placeholder="예: 프로젝트 기획">
+            </div>
+            <div class="form-group">
+                <label>설명 (선택)</label>
+                <textarea id="wbs-description" rows="2" placeholder="작업에 대한 간단한 설명"></textarea>
+            </div>
+            <input type="hidden" id="wbs-level">
+            <div class="button-group">
+                <button class="btn-secondary" onclick="closeModal('wbs-modal')">취소</button>
+                <button class="btn-primary" id="wbs-submit-btn" onclick="addWBS()">추가</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let editingElement = null;
+        let projectStartDate = new Date('2024-08-01');
+        let projectEndDate = new Date('2025-05-31');
+
+        // LocalStorage Functions
+        function saveToLocalStorage() {
+            const data = {
+                projectTitle: document.getElementById('project-title').textContent,
+                projectSubtitle: document.getElementById('project-subtitle').textContent,
+                currentPhase: document.getElementById('current-phase').textContent,
+                projectStartDate: projectStartDate.toISOString(),
+                projectEndDate: projectEndDate.toISOString(),
+                milestones: document.getElementById('milestone-list').innerHTML,
+                features: document.getElementById('feature-list').innerHTML,
+                featuresCompleted: document.getElementById('features-completed').textContent,
+                featuresProgress: document.getElementById('features-progress').textContent,
+                featuresPlanned: document.getElementById('features-planned').textContent,
+                currentWeekList: document.getElementById('current-week-list').innerHTML,
+                nextWeekList: document.getElementById('next-week-list').innerHTML,
+                techStack: document.getElementById('tech-stack').innerHTML,
+                issueList: document.getElementById('issue-list').innerHTML,
+                wbsContainer: document.getElementById('wbs-container').innerHTML
+            };
+            localStorage.setItem('projectDashboard', JSON.stringify(data));
+        }
+
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('projectDashboard');
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+
+                    document.getElementById('project-title').textContent = data.projectTitle || 'AI Agent Project';
+                    document.getElementById('project-subtitle').textContent = data.projectSubtitle || '오프라인 동작 AI 에이전트 개발 프로젝트 | 10개월 진행';
+                    document.getElementById('current-phase').textContent = data.currentPhase || 'Phase 2';
+
+                    if (data.projectStartDate) {
+                        projectStartDate = new Date(data.projectStartDate);
+                    }
+                    if (data.projectEndDate) {
+                        projectEndDate = new Date(data.projectEndDate);
+                    }
+
+                    if (data.milestones) {
+                        document.getElementById('milestone-list').innerHTML = data.milestones;
+                    }
+                    if (data.features) {
+                        document.getElementById('feature-list').innerHTML = data.features;
+                    }
+                    if (data.featuresCompleted) {
+                        document.getElementById('features-completed').textContent = data.featuresCompleted;
+                    }
+                    if (data.featuresProgress) {
+                        document.getElementById('features-progress').textContent = data.featuresProgress;
+                    }
+                    if (data.featuresPlanned) {
+                        document.getElementById('features-planned').textContent = data.featuresPlanned;
+                    }
+                    if (data.currentWeekList) {
+                        document.getElementById('current-week-list').innerHTML = data.currentWeekList;
+                    }
+                    if (data.nextWeekList) {
+                        document.getElementById('next-week-list').innerHTML = data.nextWeekList;
+                    }
+                    if (data.techStack) {
+                        document.getElementById('tech-stack').innerHTML = data.techStack;
+                    }
+                    if (data.issueList) {
+                        document.getElementById('issue-list').innerHTML = data.issueList;
+                    }
+                    if (data.wbsContainer) {
+                        document.getElementById('wbs-container').innerHTML = data.wbsContainer;
+                    }
+
+                    updateProjectDays();
+                    updateProgress();
+                } catch (error) {
+                    console.error('Failed to load saved data:', error);
+                }
+            }
+        }
+
+        // Progress Update
+        function updateProgress() {
+            const milestones = document.querySelectorAll('.milestone-item');
+            const completed = document.querySelectorAll('.milestone-item.completed').length;
+            const percentage = Math.round((completed / milestones.length) * 100);
+
+            const progressFill = document.getElementById('overall-progress');
+            const progressPercent = document.getElementById('overall-percent');
+            progressFill.style.width = percentage + '%';
+            progressPercent.textContent = percentage + '%';
+            saveToLocalStorage();
+        }
+
+        // Modal Functions
+        function openMilestoneModal(element = null) {
+            const modal = document.getElementById('milestone-modal');
+            const title = document.getElementById('milestone-modal-title');
+            const submitBtn = document.getElementById('milestone-submit-btn');
+
+            if (element) {
+                editingElement = element.closest('.milestone-item');
+                title.textContent = '마일스톤 수정';
+                submitBtn.textContent = '수정';
+                submitBtn.onclick = updateMilestone;
+
+                const text = editingElement.querySelector('.milestone-text').textContent;
+                const statusBadge = editingElement.querySelector('.status-badge');
+                let status = 'pending';
+                if (statusBadge.classList.contains('status-completed')) status = 'completed';
+                else if (statusBadge.classList.contains('status-progress')) status = 'in-progress';
+
+                document.getElementById('milestone-name').value = text;
+                document.getElementById('milestone-status').value = status;
+            } else {
+                editingElement = null;
+                title.textContent = '마일스톤 추가';
+                submitBtn.textContent = '추가';
+                submitBtn.onclick = addMilestone;
+                document.getElementById('milestone-name').value = '';
+                document.getElementById('milestone-status').value = 'pending';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function openFeatureModal(element = null) {
+            const modal = document.getElementById('feature-modal');
+            const title = document.getElementById('feature-modal-title');
+            const submitBtn = document.getElementById('feature-submit-btn');
+
+            if (element) {
+                editingElement = element.closest('.feature-item');
+                title.textContent = '기능 수정';
+                submitBtn.textContent = '수정';
+                submitBtn.onclick = updateFeature;
+
+                const name = editingElement.querySelector('strong').textContent;
+                const description = editingElement.querySelector('.description').textContent;
+                let status = 'planned';
+                if (editingElement.classList.contains('feature-completed')) status = 'completed';
+                else if (editingElement.classList.contains('feature-progress')) status = 'progress';
+
+                document.getElementById('feature-name').value = name;
+                document.getElementById('feature-description').value = description;
+                document.getElementById('feature-status').value = status;
+            } else {
+                editingElement = null;
+                title.textContent = '새 기능 추가';
+                submitBtn.textContent = '추가';
+                submitBtn.onclick = addFeature;
+                document.getElementById('feature-name').value = '';
+                document.getElementById('feature-description').value = '';
+                document.getElementById('feature-status').value = 'planned';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function openWeeklyModal() {
+            document.getElementById('weekly-modal').classList.add('active');
+        }
+
+        function openTechModal() {
+            document.getElementById('tech-modal').classList.add('active');
+        }
+
+        function openIssueModal(element = null) {
+            const modal = document.getElementById('issue-modal');
+            const title = document.getElementById('issue-modal-title');
+            const submitBtn = document.getElementById('issue-submit-btn');
+
+            if (element) {
+                editingElement = element.closest('.issue-item');
+                title.textContent = '이슈 수정';
+                submitBtn.textContent = '수정';
+                submitBtn.onclick = updateIssue;
+
+                const issueTitle = editingElement.querySelector('strong').textContent;
+                const description = editingElement.querySelector('div').textContent;
+                const status = editingElement.classList.contains('resolved') ? 'resolved' : 'open';
+
+                document.getElementById('issue-title').value = issueTitle;
+                document.getElementById('issue-description').value = description;
+                document.getElementById('issue-status').value = status;
+            } else {
+                editingElement = null;
+                title.textContent = '이슈 추가';
+                submitBtn.textContent = '추가';
+                submitBtn.onclick = addIssue;
+                document.getElementById('issue-title').value = '';
+                document.getElementById('issue-description').value = '';
+                document.getElementById('issue-status').value = 'open';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            editingElement = null;
+        }
+
+        // Milestone Functions
+        function addMilestone() {
+            const name = document.getElementById('milestone-name').value;
+            const status = document.getElementById('milestone-status').value;
+
+            if (!name) {
+                alert('마일스톤 이름을 입력해주세요.');
+                return;
+            }
+
+            const statusClass = status === 'completed' ? 'completed' :
+                              status === 'in-progress' ? 'in-progress' : 'pending';
+            const statusBadgeClass = status === 'completed' ? 'status-completed' :
+                                   status === 'in-progress' ? 'status-progress' : 'status-pending';
+            const statusText = status === 'completed' ? '완료' :
+                             status === 'in-progress' ? '진행중' : '예정';
+
+            const milestoneHtml = `
+                <li class="milestone-item ${statusClass}">
+                    <div class="milestone-content">
+                        <span class="milestone-text">${name}</span>
+                        <div style="display: flex; align-items: center;">
+                            <span class="status-badge ${statusBadgeClass}">${statusText}</span>
+                            <div class="milestone-actions">
+                                <button class="action-btn" onclick="editMilestone(this)">수정</button>
+                                <button class="action-btn delete" onclick="deleteMilestone(this)">삭제</button>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            `;
+
+            document.getElementById('milestone-list').insertAdjacentHTML('beforeend', milestoneHtml);
+            document.getElementById('milestone-name').value = '';
+            closeModal('milestone-modal');
+            updateProgress();
+            saveToLocalStorage();
+        }
+
+        function editMilestone(button) {
+            openMilestoneModal(button);
+        }
+
+        function updateMilestone() {
+            const name = document.getElementById('milestone-name').value;
+            const status = document.getElementById('milestone-status').value;
+
+            if (!name || !editingElement) {
+                alert('마일스톤 이름을 입력해주세요.');
+                return;
+            }
+
+            const statusClass = status === 'completed' ? 'completed' :
+                              status === 'in-progress' ? 'in-progress' : 'pending';
+            const statusBadgeClass = status === 'completed' ? 'status-completed' :
+                                   status === 'in-progress' ? 'status-progress' : 'status-pending';
+            const statusText = status === 'completed' ? '완료' :
+                             status === 'in-progress' ? '진행중' : '예정';
+
+            editingElement.className = 'milestone-item ' + statusClass;
+            editingElement.querySelector('.milestone-text').textContent = name;
+            const badge = editingElement.querySelector('.status-badge');
+            badge.className = 'status-badge ' + statusBadgeClass;
+            badge.textContent = statusText;
+
+            closeModal('milestone-modal');
+            updateProgress();
+            saveToLocalStorage();
+        }
+
+        function deleteMilestone(button) {
+            if (confirm('이 마일스톤을 삭제하시겠습니까?')) {
+                button.closest('.milestone-item').remove();
+                updateProgress();
+                saveToLocalStorage();
+            }
+        }
+
+        // Feature Functions
+        function addFeature() {
+            const name = document.getElementById('feature-name').value;
+            const description = document.getElementById('feature-description').value;
+            const status = document.getElementById('feature-status').value;
+
+            if (!name) {
+                alert('기능 이름을 입력해주세요.');
+                return;
+            }
+
+            const statusClass = status === 'completed' ? 'feature-completed' :
+                              status === 'progress' ? 'feature-progress' : 'feature-planned';
+
+            const featureHtml = `
+                <div class="feature-item ${statusClass}">
+                    <div class="feature-actions">
+                        <button class="action-btn" onclick="editFeature(this)">수정</button>
+                        <button class="action-btn delete" onclick="deleteFeature(this)">삭제</button>
+                    </div>
+                    <strong>${name}</strong>
+                    <div class="description">${description}</div>
+                </div>
+            `;
+
+            document.getElementById('feature-list').insertAdjacentHTML('beforeend', featureHtml);
+
+            const countId = status === 'completed' ? 'features-completed' :
+                          status === 'progress' ? 'features-progress' : 'features-planned';
+            const countEl = document.getElementById(countId);
+            countEl.textContent = parseInt(countEl.textContent) + 1;
+
+            document.getElementById('feature-name').value = '';
+            document.getElementById('feature-description').value = '';
+            closeModal('feature-modal');
+            saveToLocalStorage();
+        }
+
+        function editFeature(button) {
+            openFeatureModal(button);
+        }
+
+        function updateFeature() {
+            const name = document.getElementById('feature-name').value;
+            const description = document.getElementById('feature-description').value;
+            const status = document.getElementById('feature-status').value;
+
+            if (!name || !editingElement) {
+                alert('기능 이름을 입력해주세요.');
+                return;
+            }
+
+            // Update counts
+            let oldStatus = 'planned';
+            if (editingElement.classList.contains('feature-completed')) oldStatus = 'completed';
+            else if (editingElement.classList.contains('feature-progress')) oldStatus = 'progress';
+
+            if (oldStatus !== status) {
+                const oldCountId = oldStatus === 'completed' ? 'features-completed' :
+                                 oldStatus === 'progress' ? 'features-progress' : 'features-planned';
+                const newCountId = status === 'completed' ? 'features-completed' :
+                                 status === 'progress' ? 'features-progress' : 'features-planned';
+
+                const oldCountEl = document.getElementById(oldCountId);
+                const newCountEl = document.getElementById(newCountId);
+                oldCountEl.textContent = parseInt(oldCountEl.textContent) - 1;
+                newCountEl.textContent = parseInt(newCountEl.textContent) + 1;
+            }
+
+            const statusClass = status === 'completed' ? 'feature-completed' :
+                              status === 'progress' ? 'feature-progress' : 'feature-planned';
+
+            editingElement.className = 'feature-item ' + statusClass;
+            editingElement.querySelector('strong').textContent = name;
+            editingElement.querySelector('.description').textContent = description;
+
+            closeModal('feature-modal');
+            saveToLocalStorage();
+        }
+
+        function deleteFeature(button) {
+            if (confirm('이 기능을 삭제하시겠습니까?')) {
+                const item = button.closest('.feature-item');
+                let status = 'planned';
+                if (item.classList.contains('feature-completed')) status = 'completed';
+                else if (item.classList.contains('feature-progress')) status = 'progress';
+
+                const countId = status === 'completed' ? 'features-completed' :
+                              status === 'progress' ? 'features-progress' : 'features-planned';
+                const countEl = document.getElementById(countId);
+                countEl.textContent = parseInt(countEl.textContent) - 1;
+
+                item.remove();
+                saveToLocalStorage();
+            }
+        }
+
+        // Weekly Functions
+        function addWeeklyItem() {
+            const item = document.getElementById('weekly-item').value;
+            const type = document.getElementById('weekly-type').value;
+
+            if (!item) {
+                alert('항목 내용을 입력해주세요.');
+                return;
+            }
+
+            const listId = type === 'current' ? 'current-week-list' : 'next-week-list';
+            const ul = document.getElementById(listId);
+
+            const li = document.createElement('li');
+            li.innerHTML = `${item} <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span>`;
+            ul.appendChild(li);
+
+            document.getElementById('weekly-item').value = '';
+            closeModal('weekly-modal');
+            saveToLocalStorage();
+        }
+
+        function deleteWeeklyItem(span) {
+            if (confirm('이 항목을 삭제하시겠습니까?')) {
+                span.parentElement.remove();
+                saveToLocalStorage();
+            }
+        }
+
+        // Tech Functions
+        function addTech() {
+            const name = document.getElementById('tech-name').value;
+
+            if (!name) {
+                alert('기술 이름을 입력해주세요.');
+                return;
+            }
+
+            const techBadge = document.createElement('span');
+            techBadge.className = 'tech-badge';
+            techBadge.innerHTML = `${name} <span class="tech-delete" onclick="deleteTech(this)">✕</span>`;
+
+            document.getElementById('tech-stack').appendChild(techBadge);
+
+            document.getElementById('tech-name').value = '';
+            closeModal('tech-modal');
+            saveToLocalStorage();
+        }
+
+        function deleteTech(span) {
+            if (confirm('이 기술을 삭제하시겠습니까?')) {
+                span.parentElement.remove();
+                saveToLocalStorage();
+            }
+        }
+
+        // Issue Functions
+        function addIssue() {
+            const title = document.getElementById('issue-title').value;
+            const description = document.getElementById('issue-description').value;
+            const status = document.getElementById('issue-status').value;
+
+            if (!title) {
+                alert('이슈 제목을 입력해주세요.');
+                return;
+            }
+
+            const resolvedClass = status === 'resolved' ? ' resolved' : '';
+
+            const issueHtml = `
+                <div class="issue-item${resolvedClass}">
+                    <div class="issue-actions">
+                        <button class="action-btn" onclick="editIssue(this)">수정</button>
+                        <button class="action-btn delete" onclick="deleteIssue(this)">삭제</button>
+                    </div>
+                    <strong>${title}</strong>
+                    <div style="font-size: 0.9em; margin-top: 6px; color: #888;">${description}</div>
+                </div>
+            `;
+
+            document.getElementById('issue-list').insertAdjacentHTML('afterbegin', issueHtml);
+
+            document.getElementById('issue-title').value = '';
+            document.getElementById('issue-description').value = '';
+            closeModal('issue-modal');
+            saveToLocalStorage();
+        }
+
+        function editIssue(button) {
+            openIssueModal(button);
+        }
+
+        function updateIssue() {
+            const title = document.getElementById('issue-title').value;
+            const description = document.getElementById('issue-description').value;
+            const status = document.getElementById('issue-status').value;
+
+            if (!title || !editingElement) {
+                alert('이슈 제목을 입력해주세요.');
+                return;
+            }
+
+            if (status === 'resolved') {
+                editingElement.classList.add('resolved');
+            } else {
+                editingElement.classList.remove('resolved');
+            }
+
+            editingElement.querySelector('strong').textContent = title;
+            editingElement.querySelector('div:not(.issue-actions)').textContent = description;
+
+            closeModal('issue-modal');
+            saveToLocalStorage();
+        }
+
+        function deleteIssue(button) {
+            if (confirm('이 이슈를 삭제하시겠습니까?')) {
+                button.closest('.issue-item').remove();
+                saveToLocalStorage();
+            }
+        }
+
+        // Modal outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+                editingElement = null;
+            }
+        }
+
+        // Date calculation
+        function updateProjectDays() {
+            const today = new Date();
+
+            const elapsed = Math.floor((today - projectStartDate) / (1000 * 60 * 60 * 24));
+            const remaining = Math.floor((projectEndDate - today) / (1000 * 60 * 60 * 24));
+
+            document.getElementById('days-elapsed').textContent = elapsed > 0 ? elapsed : 0;
+            document.getElementById('days-remaining').textContent = remaining > 0 ? remaining : 0;
+        }
+
+        // Project Settings Functions
+        function openProjectSettingsModal() {
+            document.getElementById('settings-title').value = document.getElementById('project-title').textContent;
+            document.getElementById('settings-subtitle').value = document.getElementById('project-subtitle').textContent;
+            document.getElementById('settings-current-phase').value = document.getElementById('current-phase').textContent;
+
+            // Format dates as YYYY-MM-DD for date input
+            const startDateStr = projectStartDate.toISOString().split('T')[0];
+            const endDateStr = projectEndDate.toISOString().split('T')[0];
+            document.getElementById('settings-start-date').value = startDateStr;
+            document.getElementById('settings-end-date').value = endDateStr;
+
+            document.getElementById('project-settings-modal').classList.add('active');
+        }
+
+        function saveProjectSettings() {
+            const title = document.getElementById('settings-title').value;
+            const subtitle = document.getElementById('settings-subtitle').value;
+            const currentPhase = document.getElementById('settings-current-phase').value;
+            const startDate = document.getElementById('settings-start-date').value;
+            const endDate = document.getElementById('settings-end-date').value;
+
+            if (title) {
+                document.getElementById('project-title').textContent = title;
+            }
+            if (subtitle) {
+                document.getElementById('project-subtitle').textContent = subtitle;
+            }
+            if (currentPhase) {
+                document.getElementById('current-phase').textContent = currentPhase;
+            }
+            if (startDate) {
+                projectStartDate = new Date(startDate);
+            }
+            if (endDate) {
+                projectEndDate = new Date(endDate);
+            }
+
+            updateProjectDays();
+            closeModal('project-settings-modal');
+            saveToLocalStorage();
+        }
+
+        function editProjectTitle() {
+            const currentTitle = document.getElementById('project-title').textContent;
+            const newTitle = prompt('프로젝트 제목을 입력하세요:', currentTitle);
+            if (newTitle && newTitle.trim() !== '') {
+                document.getElementById('project-title').textContent = newTitle.trim();
+                saveToLocalStorage();
+            }
+        }
+
+        function editProjectSubtitle() {
+            const currentSubtitle = document.getElementById('project-subtitle').textContent;
+            const newSubtitle = prompt('프로젝트 설명을 입력하세요:', currentSubtitle);
+            if (newSubtitle && newSubtitle.trim() !== '') {
+                document.getElementById('project-subtitle').textContent = newSubtitle.trim();
+                saveToLocalStorage();
+            }
+        }
+
+        function editCurrentPhase() {
+            const currentPhase = document.getElementById('current-phase').textContent;
+            const newPhase = prompt('현재 단계를 입력하세요:', currentPhase);
+            if (newPhase && newPhase.trim() !== '') {
+                document.getElementById('current-phase').textContent = newPhase.trim();
+                saveToLocalStorage();
+            }
+        }
+
+        // WBS Functions
+        function toggleWBS(toggleElement) {
+            const wbsItem = toggleElement.closest('.wbs-item');
+            const childrenContainer = wbsItem.querySelector(':scope > .wbs-children');
+
+            if (childrenContainer) {
+                childrenContainer.classList.toggle('collapsed');
+                toggleElement.textContent = childrenContainer.classList.contains('collapsed') ? '▶' : '▼';
+            }
+        }
+
+        function openWBSModal(level, element = null) {
+            const modal = document.getElementById('wbs-modal');
+            const title = document.getElementById('wbs-modal-title');
+            const submitBtn = document.getElementById('wbs-submit-btn');
+
+            document.getElementById('wbs-level').value = level;
+
+            if (element) {
+                editingElement = element.closest(`.wbs-level-${level}`);
+                title.textContent = `WBS Level ${level} 수정`;
+                submitBtn.textContent = '수정';
+                submitBtn.onclick = updateWBS;
+
+                const code = editingElement.querySelector('.wbs-code').textContent;
+                const wbsTitle = editingElement.querySelector('.wbs-title').textContent;
+                const description = editingElement.querySelector('.wbs-description');
+
+                document.getElementById('wbs-code').value = code;
+                document.getElementById('wbs-title').value = wbsTitle;
+                document.getElementById('wbs-description').value = description ? description.textContent : '';
+            } else {
+                editingElement = null;
+                title.textContent = `WBS Level ${level} 추가`;
+                submitBtn.textContent = '추가';
+                submitBtn.onclick = addWBS;
+                document.getElementById('wbs-code').value = '';
+                document.getElementById('wbs-title').value = '';
+                document.getElementById('wbs-description').value = '';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function addWBS() {
+            const code = document.getElementById('wbs-code').value;
+            const title = document.getElementById('wbs-title').value;
+            const description = document.getElementById('wbs-description').value;
+            const level = parseInt(document.getElementById('wbs-level').value);
+            const parentElement = editingElement ? editingElement.parentElement : null;
+
+            if (!code || !title) {
+                alert('WBS 코드와 제목을 입력해주세요.');
+                return;
+            }
+
+            const hasChildren = level < 3;
+            const toggleHtml = hasChildren ? `<span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>` : '';
+            const descriptionHtml = description ? `<div class="wbs-description">${description}</div>` : '';
+
+            let childrenHtml = '';
+            let addChildBtn = '';
+            if (level < 3) {
+                childrenHtml = `<div class="wbs-children"></div>`;
+                addChildBtn = `<div class="wbs-add-child"><button onclick="openWBSModalForChild(this, ${level + 1})">+ Level ${level + 1} 하위 항목 추가</button></div>`;
+            }
+
+            const wbsHtml = `
+                <div class="wbs-item wbs-level-${level}">
+                    <div class="wbs-actions">
+                        <button class="action-btn" onclick="editWBS(this, ${level})">수정</button>
+                        <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                    </div>
+                    <div class="wbs-header">
+                        ${toggleHtml}
+                        <span class="wbs-code">${code}</span>
+                        <span class="wbs-title">${title}</span>
+                    </div>
+                    ${descriptionHtml}
+                    ${childrenHtml}
+                    ${addChildBtn}
+                </div>
+            `;
+
+            if (parentElement && parentElement.classList.contains('wbs-children')) {
+                // 하위 항목으로 추가
+                parentElement.insertAdjacentHTML('beforeend', wbsHtml);
+            } else {
+                // 최상위 항목으로 추가
+                document.getElementById('wbs-container').insertAdjacentHTML('beforeend', wbsHtml);
+            }
+
+            document.getElementById('wbs-code').value = '';
+            document.getElementById('wbs-title').value = '';
+            document.getElementById('wbs-description').value = '';
+            closeModal('wbs-modal');
+            editingElement = null;
+            saveToLocalStorage();
+        }
+
+        function openWBSModalForChild(button, childLevel) {
+            const parentItem = button.closest('.wbs-item');
+            const childrenContainer = parentItem.querySelector(':scope > .wbs-children');
+
+            editingElement = childrenContainer;
+
+            const modal = document.getElementById('wbs-modal');
+            const title = document.getElementById('wbs-modal-title');
+            const submitBtn = document.getElementById('wbs-submit-btn');
+
+            document.getElementById('wbs-level').value = childLevel;
+            title.textContent = `WBS Level ${childLevel} 추가`;
+            submitBtn.textContent = '추가';
+            submitBtn.onclick = addWBS;
+
+            document.getElementById('wbs-code').value = '';
+            document.getElementById('wbs-title').value = '';
+            document.getElementById('wbs-description').value = '';
+
+            modal.classList.add('active');
+        }
+
+        function editWBS(button, level) {
+            openWBSModal(level, button);
+        }
+
+        function updateWBS() {
+            const code = document.getElementById('wbs-code').value;
+            const title = document.getElementById('wbs-title').value;
+            const description = document.getElementById('wbs-description').value;
+
+            if (!code || !title || !editingElement) {
+                alert('WBS 코드와 제목을 입력해주세요.');
+                return;
+            }
+
+            editingElement.querySelector('.wbs-code').textContent = code;
+            editingElement.querySelector('.wbs-title').textContent = title;
+
+            const descriptionEl = editingElement.querySelector('.wbs-description');
+            if (description) {
+                if (descriptionEl) {
+                    descriptionEl.textContent = description;
+                } else {
+                    const header = editingElement.querySelector('.wbs-header');
+                    header.insertAdjacentHTML('afterend', `<div class="wbs-description">${description}</div>`);
+                }
+            } else if (descriptionEl) {
+                descriptionEl.remove();
+            }
+
+            closeModal('wbs-modal');
+            saveToLocalStorage();
+        }
+
+        function deleteWBS(button) {
+            if (confirm('이 WBS 항목을 삭제하시겠습니까? (하위 항목도 함께 삭제됩니다)')) {
+                const wbsItem = button.closest('.wbs-item');
+                wbsItem.remove();
+                saveToLocalStorage();
+            }
+        }
+
+        // Export/Import Functions
+        function exportData() {
+            const data = {
+                projectTitle: document.getElementById('project-title').textContent,
+                projectSubtitle: document.getElementById('project-subtitle').textContent,
+                currentPhase: document.getElementById('current-phase').textContent,
+                projectStartDate: projectStartDate.toISOString(),
+                projectEndDate: projectEndDate.toISOString(),
+                milestones: document.getElementById('milestone-list').innerHTML,
+                features: document.getElementById('feature-list').innerHTML,
+                featuresCompleted: document.getElementById('features-completed').textContent,
+                featuresProgress: document.getElementById('features-progress').textContent,
+                featuresPlanned: document.getElementById('features-planned').textContent,
+                currentWeekList: document.getElementById('current-week-list').innerHTML,
+                nextWeekList: document.getElementById('next-week-list').innerHTML,
+                techStack: document.getElementById('tech-stack').innerHTML,
+                issueList: document.getElementById('issue-list').innerHTML,
+                wbsContainer: document.getElementById('wbs-container').innerHTML,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+
+            // JSON 파일로 변환
+            const jsonString = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            // 다운로드 링크 생성
+            const a = document.createElement('a');
+            a.href = url;
+            const timestamp = new Date().toISOString().split('T')[0];
+            a.download = `project-dashboard-${timestamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert('프로젝트 데이터를 내보냈습니다!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+
+                    // 데이터 유효성 검사
+                    if (!data.version) {
+                        if (!confirm('이 파일은 오래된 형식일 수 있습니다. 계속 가져오시겠습니까?')) {
+                            return;
+                        }
+                    }
+
+                    // 현재 데이터를 덮어쓸 것인지 확인
+                    if (!confirm('현재 데이터를 새로운 데이터로 덮어쓰시겠습니까? (현재 데이터는 손실됩니다)')) {
+                        return;
+                    }
+
+                    // 데이터 복원
+                    document.getElementById('project-title').textContent = data.projectTitle || 'AI Agent Project';
+                    document.getElementById('project-subtitle').textContent = data.projectSubtitle || '오프라인 동작 AI 에이전트 개발 프로젝트 | 10개월 진행';
+                    document.getElementById('current-phase').textContent = data.currentPhase || 'Phase 2';
+
+                    if (data.projectStartDate) {
+                        projectStartDate = new Date(data.projectStartDate);
+                    }
+                    if (data.projectEndDate) {
+                        projectEndDate = new Date(data.projectEndDate);
+                    }
+
+                    if (data.milestones) {
+                        document.getElementById('milestone-list').innerHTML = data.milestones;
+                    }
+                    if (data.features) {
+                        document.getElementById('feature-list').innerHTML = data.features;
+                    }
+                    if (data.featuresCompleted) {
+                        document.getElementById('features-completed').textContent = data.featuresCompleted;
+                    }
+                    if (data.featuresProgress) {
+                        document.getElementById('features-progress').textContent = data.featuresProgress;
+                    }
+                    if (data.featuresPlanned) {
+                        document.getElementById('features-planned').textContent = data.featuresPlanned;
+                    }
+                    if (data.currentWeekList) {
+                        document.getElementById('current-week-list').innerHTML = data.currentWeekList;
+                    }
+                    if (data.nextWeekList) {
+                        document.getElementById('next-week-list').innerHTML = data.nextWeekList;
+                    }
+                    if (data.techStack) {
+                        document.getElementById('tech-stack').innerHTML = data.techStack;
+                    }
+                    if (data.issueList) {
+                        document.getElementById('issue-list').innerHTML = data.issueList;
+                    }
+                    if (data.wbsContainer) {
+                        document.getElementById('wbs-container').innerHTML = data.wbsContainer;
+                    }
+
+                    // LocalStorage에도 저장
+                    saveToLocalStorage();
+
+                    updateProjectDays();
+                    updateProgress();
+
+                    alert('프로젝트 데이터를 성공적으로 가져왔습니다!');
+
+                    // 파일 input 초기화
+                    event.target.value = '';
+                } catch (error) {
+                    alert('파일을 읽는 중 오류가 발생했습니다: ' + error.message);
+                    console.error('Import error:', error);
+                }
+            };
+
+            reader.readAsText(file);
+        }
+
+        // Initialize
+        loadFromLocalStorage();
+        updateProjectDays();
+        updateProgress();
+    </script>
+</body>
+</html>
