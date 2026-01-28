@@ -2144,26 +2144,262 @@
             }
         }
 
-        // Export/Import Functions
+        // ===== 순수 데이터 추출 함수들 =====
+
+        // 마일스톤 데이터 추출
+        function extractMilestones() {
+            const milestones = [];
+            document.querySelectorAll('.milestone-item').forEach((item, index) => {
+                const text = item.querySelector('.milestone-text').textContent;
+                const statusBadge = item.querySelector('.status-badge');
+                let status = 'pending';
+                if (statusBadge.classList.contains('status-completed')) status = 'completed';
+                else if (statusBadge.classList.contains('status-progress')) status = 'in-progress';
+                milestones.push({ id: index + 1, name: text, status: status });
+            });
+            return milestones;
+        }
+
+        // 기능 데이터 추출
+        function extractFeatures() {
+            const features = [];
+            document.querySelectorAll('.feature-item').forEach((item, index) => {
+                const name = item.querySelector('strong').textContent;
+                const description = item.querySelector('.description').textContent;
+                let status = 'planned';
+                if (item.classList.contains('feature-completed')) status = 'completed';
+                else if (item.classList.contains('feature-progress')) status = 'in-progress';
+                features.push({ id: index + 1, name: name, description: description, status: status });
+            });
+            return features;
+        }
+
+        // 주간 항목 추출
+        function extractWeeklyTasks() {
+            const current = [];
+            const next = [];
+            document.querySelectorAll('#current-week-list li').forEach(li => {
+                const text = li.childNodes[0].textContent.trim();
+                if (text) current.push(text);
+            });
+            document.querySelectorAll('#next-week-list li').forEach(li => {
+                const text = li.childNodes[0].textContent.trim();
+                if (text) next.push(text);
+            });
+            return { current, next };
+        }
+
+        // 기술 스택 추출
+        function extractTechStack() {
+            const techStack = [];
+            document.querySelectorAll('.tech-badge').forEach(badge => {
+                const text = badge.childNodes[0].textContent.trim();
+                if (text) techStack.push(text);
+            });
+            return techStack;
+        }
+
+        // 이슈 추출
+        function extractIssues() {
+            const issues = [];
+            document.querySelectorAll('.issue-item').forEach((item, index) => {
+                const title = item.querySelector('strong').textContent;
+                const descEl = item.querySelector('div:not(.issue-actions)');
+                const description = descEl ? descEl.textContent : '';
+                const resolved = item.classList.contains('resolved');
+                issues.push({ id: index + 1, title: title, description: description, resolved: resolved });
+            });
+            return issues;
+        }
+
+        // WBS 재귀적 추출
+        function extractWBSItem(item) {
+            const code = item.querySelector(':scope > .wbs-header .wbs-code').textContent;
+            const title = item.querySelector(':scope > .wbs-header .wbs-title').textContent;
+            const descEl = item.querySelector(':scope > .wbs-description');
+            const description = descEl ? descEl.textContent : '';
+
+            const children = [];
+            const childContainer = item.querySelector(':scope > .wbs-children');
+            if (childContainer) {
+                childContainer.querySelectorAll(':scope > .wbs-item').forEach(child => {
+                    children.push(extractWBSItem(child));
+                });
+            }
+
+            return { code, title, description, children };
+        }
+
+        function extractWBS() {
+            const wbs = [];
+            document.querySelectorAll('#wbs-container > .wbs-level-1').forEach(item => {
+                wbs.push(extractWBSItem(item));
+            });
+            return wbs;
+        }
+
+        // ===== 데이터 렌더링 함수들 =====
+
+        // 마일스톤 렌더링
+        function renderMilestones(milestones) {
+            const container = document.getElementById('milestone-list');
+            container.innerHTML = '';
+            milestones.forEach(m => {
+                const statusClass = m.status === 'completed' ? 'completed' :
+                                  m.status === 'in-progress' ? 'in-progress' : 'pending';
+                const statusBadgeClass = m.status === 'completed' ? 'status-completed' :
+                                       m.status === 'in-progress' ? 'status-progress' : 'status-pending';
+                const statusText = m.status === 'completed' ? '완료' :
+                                 m.status === 'in-progress' ? '진행중' : '예정';
+
+                container.innerHTML += `
+                    <li class="milestone-item ${statusClass}">
+                        <div class="milestone-content">
+                            <span class="milestone-text">${m.name}</span>
+                            <div style="display: flex; align-items: center;">
+                                <span class="status-badge ${statusBadgeClass}">${statusText}</span>
+                                <div class="milestone-actions">
+                                    <button class="action-btn" onclick="editMilestone(this)">수정</button>
+                                    <button class="action-btn delete" onclick="deleteMilestone(this)">삭제</button>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                `;
+            });
+        }
+
+        // 기능 렌더링
+        function renderFeatures(features) {
+            const container = document.getElementById('feature-list');
+            container.innerHTML = '';
+            features.forEach(f => {
+                const statusClass = f.status === 'completed' ? 'feature-completed' :
+                                  f.status === 'in-progress' ? 'feature-progress' : 'feature-planned';
+
+                container.innerHTML += `
+                    <div class="feature-item ${statusClass}">
+                        <div class="feature-actions">
+                            <button class="action-btn" onclick="editFeature(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteFeature(this)">삭제</button>
+                        </div>
+                        <strong>${f.name}</strong>
+                        <div class="description">${f.description}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // 주간 항목 렌더링
+        function renderWeeklyTasks(tasks) {
+            const currentList = document.getElementById('current-week-list');
+            const nextList = document.getElementById('next-week-list');
+
+            currentList.innerHTML = '';
+            tasks.current.forEach(t => {
+                currentList.innerHTML += `<li>${t} <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span></li>`;
+            });
+
+            nextList.innerHTML = '';
+            tasks.next.forEach(t => {
+                nextList.innerHTML += `<li>${t} <span class="delete-item" onclick="deleteWeeklyItem(this)">✕</span></li>`;
+            });
+        }
+
+        // 기술 스택 렌더링
+        function renderTechStack(techStack) {
+            const container = document.getElementById('tech-stack');
+            container.innerHTML = '';
+            techStack.forEach(t => {
+                container.innerHTML += `<span class="tech-badge">${t} <span class="tech-delete" onclick="deleteTech(this)">✕</span></span>`;
+            });
+        }
+
+        // 이슈 렌더링
+        function renderIssues(issues) {
+            const container = document.getElementById('issue-list');
+            container.innerHTML = '';
+            issues.forEach(i => {
+                const resolvedClass = i.resolved ? ' resolved' : '';
+                container.innerHTML += `
+                    <div class="issue-item${resolvedClass}">
+                        <div class="issue-actions">
+                            <button class="action-btn" onclick="editIssue(this)">수정</button>
+                            <button class="action-btn delete" onclick="deleteIssue(this)">삭제</button>
+                        </div>
+                        <strong>${i.title}</strong>
+                        <div style="font-size: 0.9em; margin-top: 6px; color: #888;">${i.description}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // WBS 재귀적 렌더링
+        function renderWBSItem(item, level) {
+            const hasChildren = item.children && item.children.length > 0;
+            const toggleHtml = level < 3 ? `<span class="wbs-toggle" onclick="toggleWBS(this)">▼</span>` : '';
+            const descriptionHtml = item.description ? `<div class="wbs-description">${item.description}</div>` : '';
+
+            let childrenHtml = '';
+            if (level < 3) {
+                childrenHtml = '<div class="wbs-children">';
+                if (item.children) {
+                    item.children.forEach(child => {
+                        childrenHtml += renderWBSItem(child, level + 1);
+                    });
+                }
+                childrenHtml += '</div>';
+                childrenHtml += `<div class="wbs-add-child"><button onclick="openWBSModalForChild(this, ${level + 1})">+ Level ${level + 1} 하위 항목 추가</button></div>`;
+            }
+
+            return `
+                <div class="wbs-item wbs-level-${level}">
+                    <div class="wbs-actions">
+                        <button class="action-btn" onclick="editWBS(this, ${level})">수정</button>
+                        <button class="action-btn delete" onclick="deleteWBS(this)">삭제</button>
+                    </div>
+                    <div class="wbs-header">
+                        ${toggleHtml}
+                        <span class="wbs-code">${item.code}</span>
+                        <span class="wbs-title">${item.title}</span>
+                    </div>
+                    ${descriptionHtml}
+                    ${childrenHtml}
+                </div>
+            `;
+        }
+
+        function renderWBS(wbs) {
+            const container = document.getElementById('wbs-container');
+            container.innerHTML = '';
+            wbs.forEach(item => {
+                container.innerHTML += renderWBSItem(item, 1);
+            });
+        }
+
+        // Export/Import Functions (순수 데이터 기반)
         function exportData() {
             const data = {
-                projectTitle: document.getElementById('project-title').textContent,
-                projectSubtitle: document.getElementById('project-subtitle').textContent,
-                currentPhase: document.getElementById('current-phase').textContent,
-                projectStartDate: projectStartDate.toISOString(),
-                projectEndDate: projectEndDate.toISOString(),
-                milestones: document.getElementById('milestone-list').innerHTML,
-                features: document.getElementById('feature-list').innerHTML,
-                featuresCompleted: document.getElementById('features-completed').textContent,
-                featuresProgress: document.getElementById('features-progress').textContent,
-                featuresPlanned: document.getElementById('features-planned').textContent,
-                currentWeekList: document.getElementById('current-week-list').innerHTML,
-                nextWeekList: document.getElementById('next-week-list').innerHTML,
-                techStack: document.getElementById('tech-stack').innerHTML,
-                issueList: document.getElementById('issue-list').innerHTML,
-                wbsContainer: document.getElementById('wbs-container').innerHTML,
+                project: {
+                    title: document.getElementById('project-title').textContent,
+                    subtitle: document.getElementById('project-subtitle').textContent,
+                    currentPhase: document.getElementById('current-phase').textContent,
+                    startDate: projectStartDate.toISOString().split('T')[0],
+                    endDate: projectEndDate.toISOString().split('T')[0]
+                },
+                milestones: extractMilestones(),
+                features: extractFeatures(),
+                featureStats: {
+                    completed: parseInt(document.getElementById('features-completed').textContent),
+                    inProgress: parseInt(document.getElementById('features-progress').textContent),
+                    planned: parseInt(document.getElementById('features-planned').textContent)
+                },
+                weeklyTasks: extractWeeklyTasks(),
+                techStack: extractTechStack(),
+                issues: extractIssues(),
+                wbs: extractWBS(),
                 exportDate: new Date().toISOString(),
-                version: '1.0'
+                version: '2.0'
             };
 
             // JSON 파일로 변환
@@ -2181,7 +2417,7 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            alert('프로젝트 데이터를 내보냈습니다!');
+            alert('프로젝트 데이터를 내보냈습니다! (순수 데이터 형식 v2.0)');
         }
 
         function importData(event) {
@@ -2195,59 +2431,55 @@
                 try {
                     const data = JSON.parse(e.target.result);
 
-                    // 데이터 유효성 검사
-                    if (!data.version) {
-                        if (!confirm('이 파일은 오래된 형식일 수 있습니다. 계속 가져오시겠습니까?')) {
-                            return;
-                        }
-                    }
-
                     // 현재 데이터를 덮어쓸 것인지 확인
                     if (!confirm('현재 데이터를 새로운 데이터로 덮어쓰시겠습니까? (현재 데이터는 손실됩니다)')) {
                         return;
                     }
 
-                    // 데이터 복원
-                    document.getElementById('project-title').textContent = data.projectTitle || 'AI Agent Project';
-                    document.getElementById('project-subtitle').textContent = data.projectSubtitle || '오프라인 동작 AI 에이전트 개발 프로젝트 | 10개월 진행';
-                    document.getElementById('current-phase').textContent = data.currentPhase || 'Phase 2';
+                    // v2.0 형식 (순수 데이터)
+                    if (data.version === '2.0' && data.project) {
+                        document.getElementById('project-title').textContent = data.project.title || 'AI Agent Project';
+                        document.getElementById('project-subtitle').textContent = data.project.subtitle || '';
+                        document.getElementById('current-phase').textContent = data.project.currentPhase || 'Phase 1';
 
-                    if (data.projectStartDate) {
-                        projectStartDate = new Date(data.projectStartDate);
-                    }
-                    if (data.projectEndDate) {
-                        projectEndDate = new Date(data.projectEndDate);
-                    }
+                        if (data.project.startDate) projectStartDate = new Date(data.project.startDate);
+                        if (data.project.endDate) projectEndDate = new Date(data.project.endDate);
 
-                    if (data.milestones) {
-                        document.getElementById('milestone-list').innerHTML = data.milestones;
+                        if (data.milestones) renderMilestones(data.milestones);
+                        if (data.features) renderFeatures(data.features);
+                        if (data.featureStats) {
+                            document.getElementById('features-completed').textContent = data.featureStats.completed || 0;
+                            document.getElementById('features-progress').textContent = data.featureStats.inProgress || 0;
+                            document.getElementById('features-planned').textContent = data.featureStats.planned || 0;
+                        }
+                        if (data.weeklyTasks) renderWeeklyTasks(data.weeklyTasks);
+                        if (data.techStack) renderTechStack(data.techStack);
+                        if (data.issues) renderIssues(data.issues);
+                        if (data.wbs) renderWBS(data.wbs);
                     }
-                    if (data.features) {
-                        document.getElementById('feature-list').innerHTML = data.features;
-                    }
-                    if (data.featuresCompleted) {
-                        document.getElementById('features-completed').textContent = data.featuresCompleted;
-                    }
-                    if (data.featuresProgress) {
-                        document.getElementById('features-progress').textContent = data.featuresProgress;
-                    }
-                    if (data.featuresPlanned) {
-                        document.getElementById('features-planned').textContent = data.featuresPlanned;
-                    }
-                    if (data.currentWeekList) {
-                        document.getElementById('current-week-list').innerHTML = data.currentWeekList;
-                    }
-                    if (data.nextWeekList) {
-                        document.getElementById('next-week-list').innerHTML = data.nextWeekList;
-                    }
-                    if (data.techStack) {
-                        document.getElementById('tech-stack').innerHTML = data.techStack;
-                    }
-                    if (data.issueList) {
-                        document.getElementById('issue-list').innerHTML = data.issueList;
-                    }
-                    if (data.wbsContainer) {
-                        document.getElementById('wbs-container').innerHTML = data.wbsContainer;
+                    // v1.0 형식 (HTML 포함 - 레거시 지원)
+                    else {
+                        if (!confirm('이 파일은 이전 형식(v1.0)입니다. 가져올 수 있지만, 다음 내보내기 시 새 형식으로 저장됩니다. 계속하시겠습니까?')) {
+                            return;
+                        }
+
+                        document.getElementById('project-title').textContent = data.projectTitle || 'AI Agent Project';
+                        document.getElementById('project-subtitle').textContent = data.projectSubtitle || '';
+                        document.getElementById('current-phase').textContent = data.currentPhase || 'Phase 1';
+
+                        if (data.projectStartDate) projectStartDate = new Date(data.projectStartDate);
+                        if (data.projectEndDate) projectEndDate = new Date(data.projectEndDate);
+
+                        if (data.milestones) document.getElementById('milestone-list').innerHTML = data.milestones;
+                        if (data.features) document.getElementById('feature-list').innerHTML = data.features;
+                        if (data.featuresCompleted) document.getElementById('features-completed').textContent = data.featuresCompleted;
+                        if (data.featuresProgress) document.getElementById('features-progress').textContent = data.featuresProgress;
+                        if (data.featuresPlanned) document.getElementById('features-planned').textContent = data.featuresPlanned;
+                        if (data.currentWeekList) document.getElementById('current-week-list').innerHTML = data.currentWeekList;
+                        if (data.nextWeekList) document.getElementById('next-week-list').innerHTML = data.nextWeekList;
+                        if (data.techStack) document.getElementById('tech-stack').innerHTML = data.techStack;
+                        if (data.issueList) document.getElementById('issue-list').innerHTML = data.issueList;
+                        if (data.wbsContainer) document.getElementById('wbs-container').innerHTML = data.wbsContainer;
                     }
 
                     // LocalStorage에도 저장
